@@ -1,5 +1,5 @@
 from celery import shared_task
-from django.contrib.auth.models import get_user_model
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 from datetime import timedelta
 
