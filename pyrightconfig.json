@@ -1,0 +1,7 @@
+{
+    "include": ["**/*.py"],
+    "exclude": ["**/migrations/*", "**/.venv/*"],
+    "typeCheckingMode": "basic",
+    "djangoExtensions": true,
+    "reportMissingTypeStubs": "none"
+}
