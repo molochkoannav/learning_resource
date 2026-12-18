@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("materials", "0003_alter_course_owner"),
         ("users", "0003_payment"),

@@ -2,11 +2,8 @@ from decimal import Decimal
 
 import stripe
 from django.conf import settings
-from rest_framework.response import Response
-from rest_framework import status
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
-
 
 
 def create_stripe_product(name: str, description: str = "") -> str:
@@ -34,6 +31,7 @@ def create_stripe_price(product_id: str, amount: float, currency: str = "rub") -
         currency=currency,
     )
     return price.id
+
 
 def create_checkout_session(
     price_id: str,
@@ -63,8 +61,8 @@ def retrieve_checkout_session(session_id: str) -> dict:
     session = stripe.checkout.Session.retrieve(session_id)
     return {
         "id": session.id,
-        "payment_status": session.payment_status, 
-        "status": session.status,                  
-        "amount_total": session.amount_total,      
+        "payment_status": session.payment_status,
+        "status": session.status,
+        "amount_total": session.amount_total,
         "currency": session.currency,
     }

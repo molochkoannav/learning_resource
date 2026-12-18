@@ -23,7 +23,6 @@ class CustomUserChangeForm(UserChangeForm):
 
 @admin.register(CustomUser)
 class CustomUserAdmin(BaseUserAdmin):
-
     form = CustomUserChangeForm
     add_form = CustomUserCreationForm
 

@@ -1,6 +1,6 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
-from django.conf import settings
 
 from materials.models import Course
 
@@ -88,7 +88,7 @@ class Payment(models.Model):
     stripe_price_id = models.CharField(max_length=255, blank=True, null=True)
     stripe_session_id = models.CharField(max_length=255, blank=True, null=True)
     payment_url = models.URLField(blank=True, null=True)
-    status = models.CharField(max_length=50, default="created") 
+    status = models.CharField(max_length=50, default="created")
     currency = models.CharField(max_length=3, default="rub")
 
     def __str__(self):

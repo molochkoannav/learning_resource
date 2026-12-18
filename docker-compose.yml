@@ -1,13 +1,26 @@
 ﻿services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"              # HTTP: сайт по IP
+      # - "443:443"          # HTTPS: включи после выпуска сертификата
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # - static:/app/staticfiles:ro    #nginx читает статику
+      # - media:/app/media:ro           #и media
+      # ACME-проверка: нужна и для HTTP-выпуска сертификата
+      #- ./certbot/www:/var/www/certbot:ro
+      # --- только для HTTPS ---
+      # - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - web
   web:
     build: .
-    command: >
-      sh -c "python manage.py migrate &&
-             python manage.py runserver 0.0.0.0:8000"
+  
     volumes:
       - .:/app
     ports:
-      - "8000"
+      - "8000:8000"
     env_file:
       - .env
     depends_on:

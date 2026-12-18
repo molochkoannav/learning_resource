@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
-from users.models import Payment, CustomUser
+
 from materials.models import Course, Lesson
+from users.models import CustomUser, Payment
 
 
 class Command(BaseCommand):

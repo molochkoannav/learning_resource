@@ -7,14 +7,16 @@ from rest_framework.generics import (
     UpdateAPIView,
     get_object_or_404,
 )
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.views import APIView, Response
-from users.models import Subscription
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView, Response
+from rest_framework.viewsets import ModelViewSet
+
+from users.models import Subscription
+from users.permissions import IsModerator, IsOwner
+
 from .models import Course, Lesson
 from .serializers import CourseSerializer, LessonSerializer
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
-from users.permissions import IsModerator, IsModeratorOrReadOnly, IsOwner
 from .tasks import send_course_update_notification
 
 MODERATOR_GROUP_NAME = "Moderator"
@@ -53,13 +55,15 @@ class CourseViewSet(ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if user.groups.filter(name=MODERATOR_GROUP_NAME).exists(): # type: ignore
+        if user.groups.filter(name=MODERATOR_GROUP_NAME).exists():  # type: ignore
             return Course.objects.all()
         return Course.objects.filter(owner=user)
 
     def perform_update(self, serializer):
-        instance = serializer.save()          
-        transaction.on_commit(lambda: send_course_update_notification.delay(instance.pk))
+        instance = serializer.save()
+        transaction.on_commit(
+            lambda: send_course_update_notification.delay(instance.pk)
+        )
 
 
 class LessonCreateView(CreateAPIView):
@@ -79,7 +83,7 @@ class LessonListView(ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        if user.groups.filter(name=MODERATOR_GROUP_NAME).exists(): # type: ignore
+        if user.groups.filter(name=MODERATOR_GROUP_NAME).exists():  # type: ignore
             return Lesson.objects.all()
         return Lesson.objects.filter(owner=user)
 

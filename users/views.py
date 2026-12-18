@@ -2,7 +2,6 @@ import json
 import logging
 
 import stripe
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -20,6 +19,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from materials.models import Course, Lesson
+
 from .models import Payment
 from .serializers import PaymentSerializer, RegisterSerializer, UserSerializer
 from .services import (
@@ -37,11 +37,12 @@ User = get_user_model()
 # Users
 # ---------------------------------------------------------------------------
 
+
 class UserViewSet(
-    mixins.ListModelMixin,        # список — только staff
-    mixins.RetrieveModelMixin,    # свой профиль (или любой — staff)
-    mixins.UpdateModelMixin,      # свой профиль (или любой — staff)
-    mixins.DestroyModelMixin,     # удаление — только staff
+    mixins.ListModelMixin,  # список — только staff
+    mixins.RetrieveModelMixin,  # свой профиль (или любой — staff)
+    mixins.UpdateModelMixin,  # свой профиль (или любой — staff)
+    mixins.DestroyModelMixin,  # удаление — только staff
     viewsets.GenericViewSet,
 ):
     """
@@ -89,6 +90,7 @@ class UserRetrieveUpdateAPIView(RetrieveUpdateAPIView):
 # Payments (read-only + фильтр по владельцу)
 # ---------------------------------------------------------------------------
 
+
 class PaymentViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -121,6 +123,7 @@ class PaymentViewSet(
 # Registration
 # ---------------------------------------------------------------------------
 
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 
@@ -144,6 +147,7 @@ class RegisterView(APIView):
 # helpers
 # ---------------------------------------------------------------------------
 
+
 def _stripe_error_response(exc: stripe.error.StripeError, payment=None):
     """Единый ответ на ошибки Stripe + пометка «висячего» платежа."""
     logger.exception("Stripe error in payment flow")
@@ -162,6 +166,7 @@ def _stripe_error_response(exc: stripe.error.StripeError, payment=None):
 # ---------------------------------------------------------------------------
 # payment flow
 # ---------------------------------------------------------------------------
+
 
 @csrf_exempt
 @require_POST
@@ -183,9 +188,7 @@ def create_payment_view(request):
     lesson_id = body.get("lesson_id")
 
     if not course_id and not lesson_id:
-        return JsonResponse(
-            {"error": "course_id or lesson_id is required"}, status=400
-        )
+        return JsonResponse({"error": "course_id or lesson_id is required"}, status=400)
     if payment_method not in ("card", "cash"):
         return JsonResponse({"error": "Unknown payment_method"}, status=400)
 

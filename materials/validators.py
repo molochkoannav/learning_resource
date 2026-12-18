@@ -1,5 +1,6 @@
 import re
 from urllib.parse import urlparse
+
 from rest_framework import serializers
 
 
@@ -17,11 +18,10 @@ class YoutubeUrlValidator:
             domain = urlparse(url).netloc.lower()
             allowed = (
                 domain == "youtube.com"
-                or domain.endswith(".youtube.com")
+                or domain.endswith((".youtube.com", ".youtu.be"))
                 or domain == "youtu.be"
-                or domain.endswith(".youtu.be")
             )
             if not allowed:
                 raise serializers.ValidationError(
-                    f"Ссылка {url} запрещена. " "Разрешены только ссылки на youtube.com"
+                    f"Ссылка {url} запрещена. Разрешены только ссылки на youtube.com"
                 )

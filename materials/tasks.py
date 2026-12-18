@@ -20,7 +20,7 @@ def send_course_update_notification(course_id: int) -> str:
     cooldown = timedelta(hours=4)
 
     if course.last_notified_at and now - course.last_notified_at < cooldown:
-        return f'Уведомление по курсу «{course.name}» пока не отправляется.'
+        return f"Уведомление по курсу «{course.name}» пока не отправляется."
 
     emails = list(
         Subscription.objects.filter(course=course)
@@ -28,7 +28,7 @@ def send_course_update_notification(course_id: int) -> str:
         .values_list("user__email", flat=True)
     )
     if not emails:
-        return f'У курса «{course.name}» нет подписчиков.'
+        return f"У курса «{course.name}» нет подписчиков."
 
     send_mail(
         subject=f"Обновление курса: {course.name}",

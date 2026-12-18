@@ -1,0 +1,76 @@
+# Имя workflow видно во вкладке Actions
+name: CI
+
+on: 
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main]
+    
+    workflow_call:       # позволяет вызвать этот файл из deploy.yml
+
+jobs:
+  test:
+    # Чистая Ubuntu-машина GitHub на время job
+    runs-on: ubuntu-latest
+
+    # PostgreSQL рядом с job: на раннере своей базы нет
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: school
+          POSTGRES_USER: school
+          POSTGRES_PASSWORD: school
+        ports:
+          - 5432:5432
+        # Ждём готовности базы, а не просто старта контейнера
+        options: >-
+          --health-cmd "pg_isready -U school"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Переменные для Django и тестов; это тестовые значения, не боевые
+    env:
+      SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
+      DEBUG: "0"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: school
+      POSTGRES_USER: school
+      POSTGRES_PASSWORD: school
+      DB_NAME: school
+      DB_USER: school
+      DB_PASSWORD: school
+      DB_HOST: localhost       # порт базы проброшен на раннер
+      DB_PORT: "5432"
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+
+    steps:
+      # Клонируем репозиторий в раннер
+      - uses: actions/checkout@v4
+
+      # Ставим Python 3.12 и кэшируем pip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      # Зависимости проекта
+      - name: Зависимости
+        run: pip install -r requirements.txt
+
+      # Линтеры: стиль и порядок импортов; инструменты ставим отдельно от проекта
+      - name: Линтеры
+        run: |
+          black --check .
+          isort --check-only --line-length=100 .
+
+      # Проверяем, что миграции применяются на чистой базе
+      - name: Миграции
+        run: python manage.py migrate
+
+      # Тесты — главный гейт перед деплоем
+      - name: Тесты
+        run: python manage.py test

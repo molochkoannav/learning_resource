@@ -13,6 +13,7 @@ User = get_user_model()
 # Payments
 # ---------------------------------------------------------------------------
 
+
 class PaymentShortSerializer(serializers.ModelSerializer):
     """Лёгкая вложенная репрезентация платежа (только чтение)."""
 
@@ -57,6 +58,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 # ---------------------------------------------------------------------------
 # Users
 # ---------------------------------------------------------------------------
+
 
 class UserSerializer(serializers.ModelSerializer):
     payments = PaymentShortSerializer(many=True, read_only=True)
@@ -134,6 +136,7 @@ class UserListSerializer(serializers.ModelSerializer):
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(

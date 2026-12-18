@@ -1,5 +1,5 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
 
 
 class Course(models.Model):
@@ -16,13 +16,11 @@ class Course(models.Model):
         blank=True,
     )
     price_course = models.DecimalField(
-        max_digits=10, decimal_places=2,
-        default=0, verbose_name="Цена")
+        max_digits=10, decimal_places=2, default=0, verbose_name="Цена"
+    )
 
     last_notified_at = models.DateTimeField(
-        null=True, 
-        blank=True,
-        verbose_name='Время последнего уведомления'
+        null=True, blank=True, verbose_name="Время последнего уведомления"
     )
 
     def __str__(self):
@@ -53,13 +51,10 @@ class Lesson(models.Model):
         blank=True,
     )
     price = models.DecimalField(
-        max_digits=10, decimal_places=2,
-        default=0, verbose_name="Цена")
-
-    updated_at = models.DateTimeField(
-        auto_now=True,
-        verbose_name='Дата обновления'
+        max_digits=10, decimal_places=2, default=0, verbose_name="Цена"
     )
+
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="Дата обновления")
 
     def __str__(self):
         return self.name
