@@ -39,11 +39,10 @@ jobs:
       POSTGRES_DB: school
       POSTGRES_USER: school
       POSTGRES_PASSWORD: school
-      DB_NAME: school
-      DB_USER: school
-      DB_PASSWORD: school
-      DB_HOST: localhost       # порт базы проброшен на раннер
-      DB_PORT: "5432"
+      DATABASE_NAME: school
+      DATABASE_USER: school
+      DATABASE_HOST: localhost       # порт базы проброшен на раннер
+      DATABASE_PORT: "5432"
       CELERY_BROKER_URL: redis://localhost:6379/0
       CELERY_RESULT_BACKEND: redis://localhost:6379/0
 
