@@ -16,12 +16,6 @@ class YoutubeUrlValidator:
         urls = re.findall(r"https?://[^\s,]+", value)
         for url in urls:
             domain = urlparse(url).netloc.lower()
-            allowed = (
-                domain == "youtube.com"
-                or domain.endswith((".youtube.com", ".youtu.be"))
-                or domain == "youtu.be"
-            )
+            allowed = domain == "youtube.com" or domain.endswith((".youtube.com", ".youtu.be")) or domain == "youtu.be"
             if not allowed:
-                raise serializers.ValidationError(
-                    f"Ссылка {url} запрещена. Разрешены только ссылки на youtube.com"
-                )
+                raise serializers.ValidationError(f"Ссылка {url} запрещена. Разрешены только ссылки на youtube.com")

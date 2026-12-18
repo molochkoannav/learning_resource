@@ -12,15 +12,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="course",
             name="price_course",
-            field=models.DecimalField(
-                decimal_places=2, default=0, max_digits=10, verbose_name="Цена"
-            ),
+            field=models.DecimalField(decimal_places=2, default=0, max_digits=10, verbose_name="Цена"),
         ),
         migrations.AddField(
             model_name="lesson",
             name="price",
-            field=models.DecimalField(
-                decimal_places=2, default=0, max_digits=10, verbose_name="Цена"
-            ),
+            field=models.DecimalField(decimal_places=2, default=0, max_digits=10, verbose_name="Цена"),
         ),
     ]

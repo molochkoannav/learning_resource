@@ -63,10 +63,9 @@ jobs:
 
       # Линтеры: стиль и порядок импортов; инструменты ставим отдельно от проекта
       - name: Линтеры
-        run: |
+        run: 
           black --check .
-          black --check --diff --line-length 100 --exclude '\.venv|venv|migrations|__pycache__' .
-          isort --check-only --line-length=100 .
+          isort --check .
 
       # Проверяем, что миграции применяются на чистой базе
       - name: Миграции

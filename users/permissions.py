@@ -7,10 +7,7 @@ class IsModerator(BasePermission):
     """Разрешает доступ только пользователям из группы moderators."""
 
     def has_permission(self, request, view):
-        return (
-            request.user.is_authenticated
-            and request.user.groups.filter(name=MODERATOR_GROUP_NAME).exists()
-        )
+        return request.user.is_authenticated and request.user.groups.filter(name=MODERATOR_GROUP_NAME).exists()
 
     def has_object_permission(self, request, view, obj):
         return self.has_permission(request, view)
@@ -25,10 +22,7 @@ class IsModeratorOrReadOnly(BasePermission):
     def has_permission(self, request, view):
         if request.method in SAFE_METHODS:
             return True
-        return (
-            request.user.is_authenticated
-            and request.user.groups.filter(name=MODERATOR_GROUP_NAME).exists()
-        )
+        return request.user.is_authenticated and request.user.groups.filter(name=MODERATOR_GROUP_NAME).exists()
 
 
 class IsOwner(BasePermission):

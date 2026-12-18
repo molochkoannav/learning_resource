@@ -22,12 +22,7 @@ from materials.models import Course, Lesson
 
 from .models import Payment
 from .serializers import PaymentSerializer, RegisterSerializer, UserSerializer
-from .services import (
-    create_checkout_session,
-    create_stripe_price,
-    create_stripe_product,
-    retrieve_checkout_session,
-)
+from .services import create_checkout_session, create_stripe_price, create_stripe_product, retrieve_checkout_session
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -70,9 +65,7 @@ class UserViewSet(
 
     def perform_destroy(self, instance):
         if not self.request.user.is_staff:
-            raise PermissionDenied(
-                "Удаление пользователей доступно только администратору"
-            )
+            raise PermissionDenied("Удаление пользователей доступно только администратору")
         instance.delete()
 
 

@@ -12,9 +12,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="course",
             name="last_notified_at",
-            field=models.DateTimeField(
-                blank=True, null=True, verbose_name="Время последнего уведомления"
-            ),
+            field=models.DateTimeField(blank=True, null=True, verbose_name="Время последнего уведомления"),
         ),
         migrations.AddField(
             model_name="lesson",

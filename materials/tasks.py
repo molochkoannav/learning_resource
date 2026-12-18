@@ -23,9 +23,7 @@ def send_course_update_notification(course_id: int) -> str:
         return f"Уведомление по курсу «{course.name}» пока не отправляется."
 
     emails = list(
-        Subscription.objects.filter(course=course)
-        .exclude(user__email="")
-        .values_list("user__email", flat=True)
+        Subscription.objects.filter(course=course).exclude(user__email="").values_list("user__email", flat=True)
     )
     if not emails:
         return f"У курса «{course.name}» нет подписчиков."

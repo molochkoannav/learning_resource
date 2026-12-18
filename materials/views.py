@@ -61,9 +61,7 @@ class CourseViewSet(ModelViewSet):
 
     def perform_update(self, serializer):
         instance = serializer.save()
-        transaction.on_commit(
-            lambda: send_course_update_notification.delay(instance.pk)
-        )
+        transaction.on_commit(lambda: send_course_update_notification.delay(instance.pk))
 
 
 class LessonCreateView(CreateAPIView):

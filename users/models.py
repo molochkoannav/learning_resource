@@ -69,20 +69,12 @@ class CustomUser(AbstractUser):
 
 
 class Payment(models.Model):
-    user = models.ForeignKey(
-        CustomUser, on_delete=models.CASCADE, related_name="payments"
-    )
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name="payments")
     date_payment = models.DateTimeField(auto_now_add=True)
-    paid_course = models.ForeignKey(
-        "materials.Course", on_delete=models.CASCADE, null=True, blank=True
-    )
-    paid_lesson = models.ForeignKey(
-        "materials.Lesson", on_delete=models.CASCADE, null=True, blank=True
-    )
+    paid_course = models.ForeignKey("materials.Course", on_delete=models.CASCADE, null=True, blank=True)
+    paid_lesson = models.ForeignKey("materials.Lesson", on_delete=models.CASCADE, null=True, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    payment_method = models.CharField(
-        max_length=20, choices=(("card", "Картой"), ("cash", "Наличными"))
-    )
+    payment_method = models.CharField(max_length=20, choices=(("card", "Картой"), ("cash", "Наличными")))
 
     stripe_product_id = models.CharField(max_length=255, blank=True, null=True)
     stripe_price_id = models.CharField(max_length=255, blank=True, null=True)
@@ -96,12 +88,8 @@ class Payment(models.Model):
 
 
 class Subscription(models.Model):
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subscriptions"
-    )
-    course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="subscriptions"
-    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subscriptions")
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="subscriptions")
 
     class Meta:
         unique_together = ("user", "course")

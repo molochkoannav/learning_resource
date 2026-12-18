@@ -1,7 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.password_validation import (
-    validate_password as django_validate_password,
-)
+from django.contrib.auth.password_validation import validate_password as django_validate_password
 from rest_framework import serializers
 
 from users.models import Payment
@@ -74,9 +72,7 @@ class UserSerializer(serializers.ModelSerializer):
         if self.instance is not None:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise serializers.ValidationError(
-                "Пользователь с таким email уже существует."
-            )
+            raise serializers.ValidationError("Пользователь с таким email уже существует.")
         return value
 
     def validate_password(self, value):
@@ -146,9 +142,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError(
-                "Пользователь с таким email уже существует."
-            )
+            raise serializers.ValidationError("Пользователь с таким email уже существует.")
         return value
 
     def validate_password(self, value):

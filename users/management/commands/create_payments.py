@@ -23,10 +23,6 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR("Не найдены курсы или уроки"))
             return
 
-        Payment.objects.create(
-            user=user, paid_course=course, amount=100, payment_method="card"
-        )
-        Payment.objects.create(
-            user=user, paid_lesson=lesson, amount=200, payment_method="cash"
-        )
+        Payment.objects.create(user=user, paid_course=course, amount=100, payment_method="card")
+        Payment.objects.create(user=user, paid_lesson=lesson, amount=200, payment_method="cash")
         self.stdout.write(self.style.SUCCESS("Платежи созданы"))

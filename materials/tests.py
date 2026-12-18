@@ -17,23 +17,13 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def setUp(self):
         self.moderator_group, _ = Group.objects.get_or_create(name=MODERATOR_GROUP_NAME)
 
-        self.owner = User.objects.create_user(
-            email="owner@example.com", password="StrongPass123!"
-        )
-        self.other_user = User.objects.create_user(
-            email="other@example.com", password="StrongPass123!"
-        )
-        self.moderator = User.objects.create_user(
-            email="moderator@example.com", password="StrongPass123!"
-        )
+        self.owner = User.objects.create_user(email="owner@example.com", password="StrongPass123!")
+        self.other_user = User.objects.create_user(email="other@example.com", password="StrongPass123!")
+        self.moderator = User.objects.create_user(email="moderator@example.com", password="StrongPass123!")
         self.moderator.groups.add(self.moderator_group)
 
-        self.course = Course.objects.create(
-            name="Python", description="Base course", owner=self.owner
-        )
-        self.other_course = Course.objects.create(
-            name="Django", description="Other course", owner=self.other_user
-        )
+        self.course = Course.objects.create(name="Python", description="Base course", owner=self.owner)
+        self.other_course = Course.objects.create(name="Django", description="Other course", owner=self.other_user)
 
         self.lesson = Lesson.objects.create(
             course=self.course,
@@ -87,9 +77,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
             "video": "https://www.youtube.com/watch?v=functions",
         }
 
-        response = self.client.post(
-            "/materials/lessons/create/", payload, format="json"
-        )
+        response = self.client.post("/materials/lessons/create/", payload, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Lesson.objects.count(), 3)
@@ -107,9 +95,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
             "video": "https://youtu.be/blocked",
         }
 
-        response = self.client.post(
-            "/materials/lessons/create/", payload, format="json"
-        )
+        response = self.client.post("/materials/lessons/create/", payload, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(Lesson.objects.count(), 2)
@@ -123,9 +109,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
             "video": "https://example.com/video",
         }
 
-        response = self.client.post(
-            "/materials/lessons/create/", payload, format="json"
-        )
+        response = self.client.post("/materials/lessons/create/", payload, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(Lesson.objects.count(), 2)
@@ -133,9 +117,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_owner_can_retrieve_own_lesson(self):
         self.client.force_authenticate(user=self.owner)
 
-        response = self.client.get(
-            f"/materials/lessons/{self.lesson.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/lessons/{self.lesson.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["id"], self.lesson.pk)
@@ -144,9 +126,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_moderator_can_retrieve_any_lesson(self):
         self.client.force_authenticate(user=self.moderator)
 
-        response = self.client.get(
-            f"/materials/lessons/{self.other_lesson.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/lessons/{self.other_lesson.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["id"], self.other_lesson.pk)
@@ -154,9 +134,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_other_user_cannot_retrieve_foreign_lesson(self):
         self.client.force_authenticate(user=self.other_user)
 
-        response = self.client.get(
-            f"/materials/lessons/{self.lesson.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/lessons/{self.lesson.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -169,9 +147,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
             "video": "https://www.youtube.com/watch?v=updated",
         }
 
-        response = self.client.put(
-            f"/materials/lessons/{self.lesson.pk}/update/", payload, format="json"
-        )
+        response = self.client.put(f"/materials/lessons/{self.lesson.pk}/update/", payload, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.lesson.refresh_from_db()
@@ -222,9 +198,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_owner_can_delete_own_lesson(self):
         self.client.force_authenticate(user=self.owner)
 
-        response = self.client.delete(
-            f"/materials/lessons/{self.lesson.pk}/delete/", format="json"
-        )
+        response = self.client.delete(f"/materials/lessons/{self.lesson.pk}/delete/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Lesson.objects.filter(pk=self.lesson.pk).exists())
@@ -232,9 +206,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_moderator_cannot_delete_lesson(self):
         self.client.force_authenticate(user=self.moderator)
 
-        response = self.client.delete(
-            f"/materials/lessons/{self.lesson.pk}/delete/", format="json"
-        )
+        response = self.client.delete(f"/materials/lessons/{self.lesson.pk}/delete/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Lesson.objects.filter(pk=self.lesson.pk).exists())
@@ -242,9 +214,7 @@ class LessonCRUDAndPermissionTests(APITestCase):
     def test_other_user_cannot_delete_foreign_lesson(self):
         self.client.force_authenticate(user=self.other_user)
 
-        response = self.client.delete(
-            f"/materials/lessons/{self.lesson.pk}/delete/", format="json"
-        )
+        response = self.client.delete(f"/materials/lessons/{self.lesson.pk}/delete/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Lesson.objects.filter(pk=self.lesson.pk).exists())
@@ -252,24 +222,14 @@ class LessonCRUDAndPermissionTests(APITestCase):
 
 class SubscriptionTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            email="sub@example.com", password="StrongPass123!"
-        )
-        self.other_user = User.objects.create_user(
-            email="sub2@example.com", password="StrongPass123!"
-        )
-        self.course = Course.objects.create(
-            name="Python", description="Course", owner=self.user
-        )
-        self.other_course = Course.objects.create(
-            name="Django", description="Course 2", owner=self.other_user
-        )
+        self.user = User.objects.create_user(email="sub@example.com", password="StrongPass123!")
+        self.other_user = User.objects.create_user(email="sub2@example.com", password="StrongPass123!")
+        self.course = Course.objects.create(name="Python", description="Course", owner=self.user)
+        self.other_course = Course.objects.create(name="Django", description="Course 2", owner=self.other_user)
         self.subscribe_url = "/materials/subscribe/"
 
     def test_subscribe_requires_authentication(self):
-        response = self.client.post(
-            self.subscribe_url, {"course_id": self.course.pk}, format="json"
-        )
+        response = self.client.post(self.subscribe_url, {"course_id": self.course.pk}, format="json")
 
         self.assertIn(
             response.status_code,
@@ -280,46 +240,32 @@ class SubscriptionTests(APITestCase):
     def test_subscribe_and_unsubscribe_toggle(self):
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.post(
-            self.subscribe_url, {"course_id": self.course.pk}, format="json"
-        )
+        response = self.client.post(self.subscribe_url, {"course_id": self.course.pk}, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data.get("message"), "подписка добавлена")
-        self.assertTrue(
-            Subscription.objects.filter(user=self.user, course=self.course).exists()
-        )
+        self.assertTrue(Subscription.objects.filter(user=self.user, course=self.course).exists())
 
-        response = self.client.post(
-            self.subscribe_url, {"course_id": self.course.pk}, format="json"
-        )
+        response = self.client.post(self.subscribe_url, {"course_id": self.course.pk}, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data.get("message"), "подписка удалена")
-        self.assertFalse(
-            Subscription.objects.filter(user=self.user, course=self.course).exists()
-        )
+        self.assertFalse(Subscription.objects.filter(user=self.user, course=self.course).exists())
 
     def test_subscribe_to_unknown_course_returns_404(self):
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.post(
-            self.subscribe_url, {"course_id": 999999}, format="json"
-        )
+        response = self.client.post(self.subscribe_url, {"course_id": 999999}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_course_retrieve_shows_is_subscribed_for_current_user(self):
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.get(
-            f"/materials/courses/{self.course.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.course.pk}/", format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(response.data["is_subscribed"])
 
         Subscription.objects.create(user=self.user, course=self.course)
-        response = self.client.get(
-            f"/materials/courses/{self.course.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.course.pk}/", format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["is_subscribed"])
 
@@ -327,25 +273,17 @@ class SubscriptionTests(APITestCase):
         Subscription.objects.create(user=self.other_user, course=self.other_course)
         self.client.force_authenticate(user=self.other_user)
 
-        response = self.client.get(
-            f"/materials/courses/{self.other_course.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.other_course.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["is_subscribed"])
 
         self.client.force_authenticate(user=self.user)
         Subscription.objects.create(user=self.user, course=self.course)
-        response = self.client.get(
-            f"/materials/courses/{self.course.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.course.pk}/", format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["is_subscribed"])
-        self.assertFalse(
-            Subscription.objects.filter(
-                user=self.user, course=self.other_course
-            ).exists()
-        )
+        self.assertFalse(Subscription.objects.filter(user=self.user, course=self.other_course).exists())
 
 
 class CourseCRUDAPITests(APITestCase):
@@ -353,24 +291,14 @@ class CourseCRUDAPITests(APITestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.owner = User.objects.create_user(
-            email="course_owner@example.com", password="StrongPass123!"
-        )
-        cls.other_user = User.objects.create_user(
-            email="course_other@example.com", password="StrongPass123!"
-        )
-        cls.moderator = User.objects.create_user(
-            email="course_moderator@example.com", password="StrongPass123!"
-        )
+        cls.owner = User.objects.create_user(email="course_owner@example.com", password="StrongPass123!")
+        cls.other_user = User.objects.create_user(email="course_other@example.com", password="StrongPass123!")
+        cls.moderator = User.objects.create_user(email="course_moderator@example.com", password="StrongPass123!")
         moderator_group, _ = Group.objects.get_or_create(name=MODERATOR_GROUP_NAME)
         cls.moderator.groups.add(moderator_group)
 
-        cls.course_python = Course.objects.create(
-            name="Python", description="Базовый курс по Python", owner=cls.owner
-        )
-        cls.course_django = Course.objects.create(
-            name="Django", description="Фреймворк Django", owner=cls.other_user
-        )
+        cls.course_python = Course.objects.create(name="Python", description="Базовый курс по Python", owner=cls.owner)
+        cls.course_django = Course.objects.create(name="Django", description="Фреймворк Django", owner=cls.other_user)
 
     def test_course_list_requires_authentication(self):
         response = self.client.get("/materials/courses/", format="json")
@@ -427,9 +355,7 @@ class CourseCRUDAPITests(APITestCase):
 
     def test_course_retrieve_owner(self):
         self.client.force_authenticate(user=self.owner)
-        response = self.client.get(
-            f"/materials/courses/{self.course_python.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.course_python.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["id"], self.course_python.pk)
@@ -437,9 +363,7 @@ class CourseCRUDAPITests(APITestCase):
 
     def test_course_retrieve_forbidden_for_non_owner(self):
         self.client.force_authenticate(user=self.owner)
-        response = self.client.get(
-            f"/materials/courses/{self.course_django.pk}/", format="json"
-        )
+        response = self.client.get(f"/materials/courses/{self.course_django.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
@@ -447,9 +371,7 @@ class CourseCRUDAPITests(APITestCase):
         self.client.force_authenticate(user=self.owner)
         payload = {"name": "Python Advanced", "description": "Продвинутый Python"}
 
-        response = self.client.put(
-            f"/materials/courses/{self.course_python.pk}/", payload, format="json"
-        )
+        response = self.client.put(f"/materials/courses/{self.course_python.pk}/", payload, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.course_python.refresh_from_db()
@@ -469,21 +391,15 @@ class CourseCRUDAPITests(APITestCase):
 
     def test_course_delete_by_owner(self):
         self.client.force_authenticate(user=self.owner)
-        deletable = Course.objects.create(
-            name="Temp", description="Temp", owner=self.owner
-        )
-        response = self.client.delete(
-            f"/materials/courses/{deletable.pk}/", format="json"
-        )
+        deletable = Course.objects.create(name="Temp", description="Temp", owner=self.owner)
+        response = self.client.delete(f"/materials/courses/{deletable.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Course.objects.filter(pk=deletable.pk).exists())
 
     def test_course_delete_forbidden_for_moderator(self):
         self.client.force_authenticate(user=self.moderator)
-        response = self.client.delete(
-            f"/materials/courses/{self.course_python.pk}/", format="json"
-        )
+        response = self.client.delete(f"/materials/courses/{self.course_python.pk}/", format="json")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Course.objects.filter(pk=self.course_python.pk).exists())
@@ -628,9 +544,7 @@ class ProfileAPITests(APITestCase):
     def test_profile_cannot_take_email_of_another_user(self):
         self.client.force_authenticate(user=self.user)
 
-        response = self.client.patch(
-            self.profile_url, {"email": self.other_user.email}, format="json"
-        )
+        response = self.client.patch(self.profile_url, {"email": self.other_user.email}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("email", response.data)
