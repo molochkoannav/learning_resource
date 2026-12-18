@@ -65,6 +65,7 @@ jobs:
       - name: Линтеры
         run: |
           black --check .
+          black --check --diff --line-length 100 --exclude '\.venv|venv|migrations|__pycache__' .
           isort --check-only --line-length=100 .
 
       # Проверяем, что миграции применяются на чистой базе
