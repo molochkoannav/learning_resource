@@ -36,12 +36,10 @@ jobs:
       SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
       DEBUG: "0"
       ALLOWED_HOSTS: localhost,127.0.0.1
-      POSTGRES_DB: school
-      POSTGRES_USER: school
-      POSTGRES_PASSWORD: school
+      DATABASE_PASSWORD: mypass
       DATABASE_NAME: school
       DATABASE_USER: school
-      DATABASE_HOST: db     # порт базы проброшен на раннер
+      DATABASE_HOST: localhost     # порт базы проброшен на раннер
       DATABASE_PORT: "5432"
       CELERY_BROKER_URL: redis://localhost:6379/0
       CELERY_RESULT_BACKEND: redis://localhost:6379/0
