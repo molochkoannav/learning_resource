@@ -30,17 +30,17 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
-
+    
     # Переменные для Django и тестов; это тестовые значения, не боевые
     env:
       SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
       DEBUG: "0"
       ALLOWED_HOSTS: localhost,127.0.0.1
-      DATABASE_PASSWORD: mypass
-      DATABASE_NAME: school
-      DATABASE_USER: school
-      DATABASE_HOST: localhost     # порт базы проброшен на раннер
-      DATABASE_PORT: "5432"
+      DATABASE_NAME: learning_resource
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5432
       CELERY_BROKER_URL: redis://localhost:6379/0
       CELERY_RESULT_BACKEND: redis://localhost:6379/0
 
