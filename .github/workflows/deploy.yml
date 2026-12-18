@@ -20,8 +20,8 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_DB: school
-          POSTGRES_USER: school
-          POSTGRES_PASSWORD: school
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postrges
         ports:
           - 5432:5432
         # Ждём готовности базы, а не просто старта контейнера
@@ -36,7 +36,7 @@ jobs:
       SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
       DEBUG: "0"
       ALLOWED_HOSTS: localhost,127.0.0.1
-      DATABASE_NAME: learning_resource
+      DATABASE_NAME: school
       DATABASE_USER: postgres
       DATABASE_PASSWORD: postgres
       DATABASE_HOST: localhost
