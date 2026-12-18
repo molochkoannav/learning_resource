@@ -30,7 +30,14 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
-    
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+            --health-cmd "redis-cli ping"
+            --health-interval 5s
+            --health-timeout 3s
+            --health-retries 10\
     # Переменные для Django и тестов; это тестовые значения, не боевые
     env:
       SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
