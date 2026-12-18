@@ -21,7 +21,7 @@ jobs:
         env:
           POSTGRES_DB: school
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postrges
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         # Ждём готовности базы, а не просто старта контейнера
@@ -36,9 +36,6 @@ jobs:
       SECRET_KEY: test-secret-key-for-ci-only-32-chars-minimum
       DEBUG: "0"
       ALLOWED_HOSTS: localhost,127.0.0.1
-      POSTGRES_DB: school
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postrges
       DATABASE_NAME: school
       DATABASE_USER: postgres
       DATABASE_PASSWORD: postgres
