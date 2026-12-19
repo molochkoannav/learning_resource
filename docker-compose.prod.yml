@@ -3,7 +3,13 @@ services:
     # поднимать после перезагрузки, если сервис не остановлен вручную
     restart: unless-stopped
   nginx:
+    image: nginx:1.27-alpine   # или другая нужная версия
     restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
   db:
     restart: unless-stopped
   redis:
