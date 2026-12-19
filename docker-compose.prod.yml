@@ -1,0 +1,10 @@
+services:
+  web:
+    # поднимать после перезагрузки, если сервис не остановлен вручную
+    restart: unless-stopped
+  nginx:
+    restart: unless-stopped
+  db:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
