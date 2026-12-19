@@ -1,0 +1,24 @@
+[tool.black]
+line-length = 119
+skip-string-normalization = true
+target-version = ["py311"]
+include = '\.pyi?$'
+exclude = '''
+/(
+\.git
+| \.hg
+| \.mypy_cache
+| \.tox
+| \.venv
+| venv
+| _build
+| buck-out
+| build
+| dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 119
+skip = [".venv", "venv"]
