@@ -84,7 +84,6 @@ jobs:
 
   deploy:
     needs: test                          # деплой только после зелёных тестов
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -106,7 +105,8 @@ jobs:
             git config --global --add safe.directory /srv/school-api
 
             git fetch --prune origin
-            git reset --hard origin/main
+            git fetch origin "${{ github.ref_name }}"
+            git reset --hard "origin/${{ github.ref_name }}"
 
             COMPOSE="docker compose -f docker-compose.prod.yml"
 
