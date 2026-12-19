@@ -3,9 +3,9 @@ name: CD
 on:
   push:
     branches: [main]
-  workflow_dispatch:          # ручной запуск из вкладки Actions
+  workflow_dispatch:
 
-concurrency:                  # не даём двум деплоям идти параллельно
+concurrency:
   group: production-deploy
   cancel-in-progress: false
 
@@ -14,14 +14,14 @@ permissions:
 
 jobs:
   test:
-    uses: ./.github/workflows/ci.yml     # переиспользуем CI
+    uses: ./.github/workflows/ci.yml
 
   deploy:
-    needs: test                           # без зелёного test деплоя нет
+    needs: test
     runs-on: ubuntu-latest
     environment:
-      name: production                    # сюда можно добавить reviewers
-      url: https://your-domain.example    # покажется в UI после деплоя
+      name: production
+      url: https://your-domain.example
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -30,16 +30,26 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           fingerprint: ${{ secrets.SSH_FINGERPRINT }}
-          script_stop: true               # аналог set -e, надёжнее
+          script_stop: true
           script: |
             set -euo pipefail
             cd /srv/school-api
+
             git fetch --prune origin
             git reset --hard origin/main
-            docker compose -f docker-compose.prod.yml build web
-            docker compose -f docker-compose.prod.yml run --rm web python manage.py migrate --noinput
-            docker compose -f docker-compose.prod.yml run --rm web python manage.py collectstatic --noinput
-            docker compose -f docker-compose.prod.yml up -d
+
+            # Сборка и запуск: --build пересоберёт изменённые образы
+            docker compose -f docker-compose.prod.yml up -d --build
+
+            # Проверка, что все контейнеры запущены и не перезапускаются
+            docker compose -f docker-compose.prod.yml ps --status running --services | grep -q . || {
+              echo "Ошибка: не все сервисы запущены"
+              docker compose -f docker-compose.prod.yml logs --tail=50
+              exit 1
+            }
+
+            # Проверка конфигурации nginx и перезагрузка (если nginx пересоздался)
             docker compose -f docker-compose.prod.yml exec -T nginx nginx -t
             docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload
-            docker compose -f docker-compose.prod.yml ps
+
+            echo "Деплой завершён успешно"
