@@ -2,17 +2,17 @@ name: CI/CD
 
 on:
   push:
-    branches: ["**"]          # тесты при каждом push в любую ветку
+    branches: ["**"]
   pull_request:
-    branches: [main]          # и на PR в main
-  workflow_dispatch:          # ручной запуск
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-cd-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # для деплоя лучше false, чтобы не обрывать SSH посередине
 
 jobs:
   test:
@@ -52,7 +52,6 @@ jobs:
       SECRET_KEY: test-secret-key-for-ci-only
       DJANGO_SECRET_KEY: test-secret-key-for-ci-only
       DEBUG: "True"
-      # Явно указываем локальный Redis для CI
       CELERY_BROKER_URL: redis://localhost:6379/0
       CELERY_RESULT_BACKEND: redis://localhost:6379/0
       REDIS_URL: redis://localhost:6379/0
@@ -61,14 +60,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Чтобы имя "redis" из настроек Django резолвилось в localhost
       - name: Map redis hostname to localhost
         run: echo "127.0.0.1 redis" | sudo tee -a /etc/hosts
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.14"     # укажите вашу версию
+          python-version: "3.14"
           cache: pip
 
       - name: Install dependencies
@@ -83,7 +81,7 @@ jobs:
         run: python manage.py test
 
   deploy:
-    needs: test                          # деплой только после зелёных тестов
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -92,11 +90,14 @@ jobs:
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          envs: BRANCH_NAME
           command_timeout: 20m
           script_stop: true
           script: |
@@ -105,14 +106,28 @@ jobs:
             git config --global --add safe.directory /srv/school-api
 
             git fetch --prune origin
-            git fetch origin "${{ github.ref_name }}"
-            git reset --hard "origin/${{ github.ref_name }}"
+            git fetch origin "$BRANCH_NAME"
+            git reset --hard "origin/$BRANCH_NAME"
 
             COMPOSE="docker compose -f docker-compose.prod.yml"
 
             # 1. Инфраструктура
             $COMPOSE up -d db redis
-            until $COMPOSE exec -T db pg_isready >/dev/null 2>&1; do sleep 1; done
+
+            # Ожидание БД с таймаутом (не вечный цикл)
+            echo "Ждём готовности БД..."
+            for i in $(seq 1 30); do
+              if $COMPOSE exec -T db pg_isready >/dev/null 2>&1; then
+                echo "БД готова"
+                break
+              fi
+              if [ "$i" -eq 30 ]; then
+                echo "Ошибка: БД не поднялась за 60 секунд"
+                $COMPOSE logs --tail=50 db
+                exit 1
+              fi
+              sleep 2
+            done
 
             # 2. Сборка образов
             $COMPOSE build web celery celery-beat
