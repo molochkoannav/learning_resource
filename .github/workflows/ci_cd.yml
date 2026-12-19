@@ -40,7 +40,8 @@ jobs:
       DATABASE_PASSWORD: test_pass
       DATABASE_HOST: localhost
       DATABASE_PORT: "5432"
-      DJANGO_SECRET_KEY: test-secret-key
+      SECRET_KEY: test-secret-key-for-ci-only
+      DJANGO_SECRET_KEY: test-secret-key-for-ci-only
       DEBUG: "True"
 
     steps:
