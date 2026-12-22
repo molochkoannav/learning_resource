@@ -1,0 +1,149 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false   # для деплоя лучше false, чтобы не обрывать SSH посередине
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_NAME: test_db
+      DATABASE_USER: test_user
+      DATABASE_PASSWORD: test_pass
+      DATABASE_HOST: localhost
+      DATABASE_PORT: "5432"
+      SECRET_KEY: test-secret-key-for-ci-only
+      DJANGO_SECRET_KEY: test-secret-key-for-ci-only
+      DEBUG: "True"
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+      REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Map redis hostname to localhost
+        run: echo "127.0.0.1 redis" | sudo tee -a /etc/hosts
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Django check
+        run: python manage.py check
+
+      - name: Run tests
+        run: python manage.py test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: http://84.201.151.110
+
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          envs: BRANCH_NAME
+          command_timeout: 20m
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd /srv/school-api
+            git config --global --add safe.directory /srv/school-api
+
+            git fetch --prune origin
+            git fetch origin "$BRANCH_NAME"
+            git reset --hard "origin/$BRANCH_NAME"
+
+            COMPOSE="docker compose -f docker-compose.prod.yml"
+
+            # 1. Инфраструктура
+            $COMPOSE up -d db redis
+
+            # Ожидание БД с таймаутом (не вечный цикл)
+            echo "Ждём готовности БД..."
+            for i in $(seq 1 30); do
+              if $COMPOSE exec -T db pg_isready >/dev/null 2>&1; then
+                echo "БД готова"
+                break
+              fi
+              if [ "$i" -eq 30 ]; then
+                echo "Ошибка: БД не поднялась за 60 секунд"
+                $COMPOSE logs --tail=50 db
+                exit 1
+              fi
+              sleep 2
+            done
+
+            # 2. Сборка образов
+            $COMPOSE build web celery celery-beat
+
+            # 3. Миграции и статика
+            $COMPOSE run --rm web python manage.py migrate --noinput
+            $COMPOSE run --rm web python manage.py collectstatic --noinput
+
+            # 4. Запуск/пересоздание всех сервисов
+            $COMPOSE up -d --remove-orphans
+
+            # 5. Nginx
+            $COMPOSE exec -T nginx nginx -t
+            $COMPOSE exec -T nginx nginx -s reload
+
+            # 6. Уборка и статус
+            docker image prune -f
+            $COMPOSE ps
+            echo "Деплой завершён успешно"
